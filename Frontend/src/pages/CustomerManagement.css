@@ -51,14 +51,15 @@
 
 .customer-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
   margin-bottom: 28px;
 }
 
 .customer-card {
   position: relative;
-  padding: 10px;
+  padding: 20px;
+  min-height: 140px;
   background: rgb(30, 49, 88);
   border: 1px solid rgb(41, 62, 104);
   border-radius: 12px;
@@ -218,7 +219,8 @@
 }
 
 .active-status,
-.inactive-status {
+.inactive-status,
+.suspended-status {
   display: inline-block;
   padding: 6px 12px;
   border-radius: 20px;
@@ -236,20 +238,23 @@
   background: rgba(248, 113, 113, 0.15);
   color: #f87171;
 }
+.suspended-status {
+  background: rgba(249, 115, 22, 0.18);
+  color: #fb923c;
+}
 
 .delete-customer {
-  padding: 8px 13px;
   background: transparent;
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  border-radius: 6px;
-  color: #f87171;
-  font-size: 13px;
+  border: 1px solid #e57373;
+  color: #ff8a8a;
+  padding: 8px 10px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  font-size: 16px;
 }
 
 .delete-customer:hover {
-  background: rgba(248, 113, 113, 0.12);
+  background: rgba(239, 68, 68, 0.15);
 }
 
 .no-customers {
@@ -465,3 +470,10 @@
     width: 100%;
   }
 }
+
+.customers-page :is(button, input, textarea, select):focus-visible {
+  outline: 3px solid #9db8ff !important;
+  outline-offset: 3px;
+}
+
+
