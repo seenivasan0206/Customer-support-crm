@@ -121,12 +121,10 @@ function App() {
     window.location.hash = "/login";
   }
 
-  
   if (activePage === "register") {
     return <Register onNavigate={changePage} />;
   }
 
-  
   if (!isLoggedIn || activePage === "login") {
     return <Login onLogin={handleLogin} onNavigate={changePage} />;
   }

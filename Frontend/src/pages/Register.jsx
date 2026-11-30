@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import "./Register.css";
 
 function Register({ onNavigate }) {
   const [form, setForm] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmPassword: "",
@@ -18,46 +20,29 @@ function Register({ onNavigate }) {
 
   function handleChange(e) {
     const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
+    setForm((prev) => ({ ...prev, [name]: value }));
     setError("");
     setSuccess("");
   }
 
   function validateForm() {
-    if (form.name.trim().length < 3) {
-      return "Name must contain at least 3 characters.";
-    }
+    if (form.firstName.trim().length < 2 || form.lastName.trim().length < 2)
+      return "First Name and Last Name must contain at least 2 characters.";
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(form.email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       return "Please enter a valid email address.";
-    }
 
-    if (form.password.length < 8) {
+    if (form.password.length < 8)
       return "Password must contain at least 8 characters.";
-    }
 
-    if (!/[0-9]/.test(form.password)) {
+    if (!/[0-9]/.test(form.password))
       return "Password must contain at least one number.";
-    }
 
-    if (!/[^A-Za-z0-9]/.test(form.password)) {
+    if (!/[^A-Za-z0-9]/.test(form.password))
       return "Password must contain at least one symbol.";
-    }
 
-    if (form.password !== form.confirmPassword) {
+    if (form.password !== form.confirmPassword)
       return "Password and Confirm Password do not match.";
-    }
-
-    if (!["admin", "customer", "agent"].includes(form.role)) {
-      return "Please select a valid role.";
-    }
 
     return "";
   }
@@ -68,7 +53,6 @@ function Register({ onNavigate }) {
     setSuccess("");
 
     const validationError = validateForm();
-
     if (validationError) {
       setError(validationError);
       return;
@@ -77,16 +61,16 @@ function Register({ onNavigate }) {
     setLoading(true);
 
     try {
+      const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`;
+
       const response = await fetch(
         "http://localhost:8000/api/accounts/register/",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             username: form.email.trim(),
-            name: form.name.trim(),
+            name: fullName,
             email: form.email.trim(),
             password: form.password,
             confirm_password: form.confirmPassword,
@@ -99,26 +83,27 @@ function Register({ onNavigate }) {
 
       if (response.ok) {
         setSuccess("Account created successfully. Please login.");
-
         setForm({
-          name: "",
+          firstName: "",
+          lastName: "",
           email: "",
           password: "",
           confirmPassword: "",
           role: "customer",
         });
+        setShowPassword(false);
+        setShowConfirmPassword(false);
       } else {
-        const message =
+        setError(
           data.detail ||
-          data.email?.[0] ||
-          data.username?.[0] ||
-          data.password?.[0] ||
-          data.role?.[0] ||
-          "Registration failed. Please check your details.";
-
-        setError(message);
+            data.email?.[0] ||
+            data.username?.[0] ||
+            data.password?.[0] ||
+            data.role?.[0] ||
+            "Registration failed. Please check your details.",
+        );
       }
-    } catch (err) {
+    } catch {
       setError(
         "Unable to connect to server. Please ensure backend server is running.",
       );
@@ -132,7 +117,6 @@ function Register({ onNavigate }) {
       <div className="login-left">
         <h1>Customer Support CRM</h1>
         <p>Create your account and connect with our customer support team.</p>
-
         <ul>
           <li>✓ Easy customer support management</li>
           <li>✓ Track support requests</li>
@@ -153,17 +137,30 @@ function Register({ onNavigate }) {
           {success && <p className="register-success">{success}</p>}
 
           <label>
-            Full Name <span className="required">*</span>
+            First Name <span className="required">*</span>
           </label>
           <div className="input-box">
             <input
               type="text"
-              name="name"
-              placeholder="Enter your full name"
-              value={form.name}
+              name="firstName"
+              placeholder="Enter first name"
+              value={form.firstName}
               onChange={handleChange}
               required
-              minLength={3}
+            />
+          </div>
+
+          <label>
+            Last Name <span className="required">*</span>
+          </label>
+          <div className="input-box">
+            <input
+              type="text"
+              name="lastName"
+              placeholder="Enter last name"
+              value={form.lastName}
+              onChange={handleChange}
+              required
             />
           </div>
 
@@ -194,19 +191,17 @@ function Register({ onNavigate }) {
               required
               minLength={8}
             />
-
             <button
               type="button"
               className="eye-btn"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? "Hide" : "Show"}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
           <p className="password-hint">
             Minimum 8 characters, at least one number and one symbol.
-            
           </p>
 
           <label>
@@ -221,13 +216,12 @@ function Register({ onNavigate }) {
               onChange={handleChange}
               required
             />
-
             <button
               type="button"
               className="eye-btn"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             >
-              {showConfirmPassword ? "Hide" : "Show"}
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
 
