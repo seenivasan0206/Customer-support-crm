@@ -419,7 +419,7 @@
   font-size: 14px;
   border: 1px dashed #e1e7ee;
   border-radius: 8px;
-  background: linear-gradient(#a0bcf5, #a1a6c9);  /* //////////////////////////// */
+  background: linear-gradient(rgb(19, 35, 73), #a1a6c9);  /* //////////////////////////// */
 
 }
 
