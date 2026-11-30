@@ -70,19 +70,6 @@
   border-color: rgb(75, 96, 139);
 }
 
-.customer-card-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  margin-bottom: 5px;
-  border-radius: 10px;
-  background: rgb(40, 62, 105);
-  color: #8fa6ff;
-  font-size: 22px;
-}
-
 .customer-card h3 {
   margin: 0 0 10px;
   color: #b8c5de;

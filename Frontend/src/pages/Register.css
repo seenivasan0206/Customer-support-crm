@@ -1,37 +1,85 @@
 .register-card {
-  max-width: 480px;
   width: 100%;
-  padding: 25px 35px;
-  margin: 15px 0;
+  max-width: 420px;
+  padding: 20px 32px;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-.register-card .login-logo {
-  margin-bottom: 8px;
-}
-
-.register-card h2 {
-  font-size: 23px;
-  margin: 5px 0;
-}
-
-.register-card label {
-  font-size: 13px;
-  margin: 9px 0 5px;
+.register-card .input-box {
+  margin-bottom: 10px;
 }
 
 .register-card .input-box input,
 .register-card .input-box select {
-  height: 42px;
-  padding: 9px 12px;
-  font-size: 14px;
+  padding: 8px 40px 8px 38px;
+  font-size: 13px;
+  height: 34px;
+}
+
+.register-card label {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.register-card h2 {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+
+.register-card .login-sub {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.register-card .login-logo {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+}
+
+.register-card .password-hint {
+  font-size: 10px;
+  margin: -4px 0 8px;
 }
 
 .register-card .login-btn {
-  height: 42px;
-  margin-top: 12px;
+  padding: 8px;
+  font-size: 14px;
 }
 
 .register-card .register-link {
-  margin-top: 12px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.register-card .input-box select {
+  width: 100%;
+  padding: 8px 40px 8px 38px;
+  border: 1px solid rgb(41, 62, 104);
+  border-radius: 10px;
+  background-color: rgb(40, 62, 105);
+  color: white;
   font-size: 13px;
+  color-scheme: dark;
+  appearance: none;
+  height: 34px;
+}
+
+.register-card .input-box select option {
+  background: rgb(30, 49, 88);
+  color: white;
+}
+
+.register-card .register-success,
+.register-card .login-error {
+  padding: 6px 10px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+  .login-left {
+    display: none;
+  }
 }
