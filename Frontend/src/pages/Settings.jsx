@@ -62,7 +62,6 @@ export default function Settings({ registerPageGuard }) {
   const [editing, setEditing] = useState("");
   const [message, setMessage] = useState("");
   const [photo, setPhoto] = useState("");
-  const [theme, setTheme] = useState("light");
 
   const [role, setRole] = useState("Agent");
   const [integrations, setIntegrations] = useState([]);
@@ -158,7 +157,7 @@ export default function Settings({ registerPageGuard }) {
 
         if (integrationsResponse.ok) {
           const data = await integrationsResponse.json();
-          setIntegrations(data);
+          setIntegrations(Array.isArray(data) ? data : []);
         }
       } catch (error) {
         console.error("Additional settings error:", error);
@@ -196,7 +195,7 @@ export default function Settings({ registerPageGuard }) {
   async function save(event) {
     event.preventDefault();
 
-    if (!draft.name.trim()) {
+    if (editing === "name" && !draft.name.trim()) {
       setMessage("Enter a name.");
       return;
     }
@@ -301,7 +300,7 @@ export default function Settings({ registerPageGuard }) {
   }
 
   function details(key) {
-    if (key === "name") return profile.name;
+    if (key === "name") return profile.name || "No name added";
 
     if (key === "contacts") {
       return (
@@ -312,7 +311,7 @@ export default function Settings({ registerPageGuard }) {
               <br />
             </>
           )}
-          Email: {profile.email}
+          Email: {profile.email || "No email added"}
         </>
       );
     }
@@ -352,6 +351,7 @@ export default function Settings({ registerPageGuard }) {
 
                   {Array.isArray(type) ? (
                     <select
+                      disabled={saving}
                       id={`settings-${key}`}
                       value={draft[key]}
                       onChange={(event) =>
@@ -367,6 +367,7 @@ export default function Settings({ registerPageGuard }) {
                     </select>
                   ) : (
                     <input
+                      disabled={saving}
                       id={`settings-${key}`}
                       type={type}
                       value={draft[key]}
@@ -391,6 +392,7 @@ export default function Settings({ registerPageGuard }) {
 
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => {
                     setDraft(profile);
                     setEditing("");
@@ -410,6 +412,7 @@ export default function Settings({ registerPageGuard }) {
           <button
             type="button"
             aria-label={`Edit ${section.title.toLowerCase()}`}
+            disabled={saving}
             onClick={() => edit(section.key)}
           >
             Edit
@@ -422,7 +425,10 @@ export default function Settings({ registerPageGuard }) {
   if (loading) {
     return (
       <div className="settings-page">
-        <p>Loading settings...</p>
+        <div className="settings-loading" role="status">
+          <h2>Loading settings</h2>
+          <p>Getting your profile and preferences ready…</p>
+        </div>
       </div>
     );
   }
@@ -434,7 +440,9 @@ export default function Settings({ registerPageGuard }) {
         <p>Manage your profile and personal preferences.</p>
       </header>
 
-      <div className="settings-profile" data-theme={theme}>
+      {message && <p className="settings-message" role="status">{message}</p>}
+
+      <div className="settings-profile">
         <div className="settings-photo-row">
           <div className="settings-avatar" aria-label="Profile photo">
             {photo ? (
@@ -447,9 +455,16 @@ export default function Settings({ registerPageGuard }) {
                   .slice(0, 2)
                   .map((part) => part[0])
                   .join("")
-                  .toUpperCase()}
+                  .toUpperCase() || "?"}
               </span>
             )}
+          </div>
+
+          <div className="settings-profile-summary">
+            <span className="settings-eyebrow">YOUR ACCOUNT</span>
+            <h3>{profile.name || "Your profile"}</h3>
+            <p>{profile.email || "Manage your personal information"}</p>
+            <span className="settings-photo-hint">JPG, PNG or WebP. Maximum 5 MB.</span>
           </div>
 
           <div className="settings-photo-actions">
@@ -481,8 +496,24 @@ export default function Settings({ registerPageGuard }) {
           </div>
         </div>
 
-        {row(sections[0])}
-        {row(sections[1])}
+        <div className="settings-body">
+          <div className="settings-main">
+            <div className="settings-section-heading">
+              <div><h3>Personal information</h3><p>Keep your contact details up to date.</p></div>
+            </div>
+            {row(sections[0])}
+            {row(sections[1])}
+            {row(sections[2])}
+            <div className="settings-section-heading settings-preferences-heading">
+              <div><h3>Preferences</h3><p>Choose your preferred language and currency.</p></div>
+            </div>
+            {row(sections[3])}
+          </div>
+          <aside className="settings-side" aria-label="Account information">
+            <div className="settings-section-heading">
+              <ShieldCheck size={19} />
+              <div><h3>Account & access</h3><p>Your role and connected services.</p></div>
+            </div>
 
         <section className="settings-row settings-role-row">
           <div className="settings-row-content">
@@ -502,17 +533,15 @@ export default function Settings({ registerPageGuard }) {
           </span>
         </section>
 
-        {row(sections[2])}
-        {row(sections[3])}
 
         <section className="settings-row">
           <div className="settings-row-content">
-            <h3>Integration</h3>
+            <h3>Integrations</h3>
 
             {integrations.length ? (
               integrations.map((item) => (
                 <p key={item.id}>
-                  {item.name}: {item.connected ? "Connected" : "Not connected"}
+                  {item.name}<span className={`settings-connection${item.connected ? " is-connected" : ""}`}>{item.connected ? "Connected" : "Not connected"}</span>
                 </p>
               ))
             ) : (
@@ -521,19 +550,14 @@ export default function Settings({ registerPageGuard }) {
           </div>
         </section>
 
-        <div className="settings-demo">
-          <strong>Account settings</strong>
+        <div className="settings-account-note">
+          <LockKeyhole size={16} />
           <p>
-            Profile, preferences, role, and integration information
-            are retrieved from your backend.
+            Your role is managed by your administrator. Contact them if you need different access.
           </p>
         </div>
-
-        {message && (
-          <p className="settings-message" role="status">
-            {message}
-          </p>
-        )}
+          </aside>
+        </div>
       </div>
     </div>
   );
