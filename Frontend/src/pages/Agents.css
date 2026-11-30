@@ -1,40 +1,46 @@
 
 .agents-page {
-  padding: 0px;
-  color: #ffffff;
-  background-color: rgb(19, 35, 73);
-  min-height: 100%;
-  font-family: Arial, sans-serif;
-  scrollbar-width: none;
-}
-
-.agents-page::-webkit-scrollbar {
-  display: none;
+  min-height: 100vh;
+  background: rgb(19, 35, 73);
+  color: white;
+  box-sizing: border-box;
 }
 
 .agents-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
   margin-bottom: 28px;
 }
 
-.agents-heading > p:first-child {
-  color: #8da5ff;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  margin-bottom: 8px;
-}
-
 .agents-heading h1 {
+  margin: 0 0 10px;
   font-size: 30px;
   font-weight: 700;
-  margin: 0 0 10px;
   color: #ffffff;
 }
 
-.agents-heading > p:last-child {
+.agents-heading p {
+  margin: 0;
   color: #b8c5de;
   font-size: 14px;
-  margin: 0;
+}
+
+.agents-primary-button {
+  padding: 12px 20px;
+  background: rgb(62, 82, 212);
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.customer-primary-button:hover {
+  background: rgb(79, 99, 230);
 }
 
 .agent-cards {
@@ -45,40 +51,36 @@
 }
 
 .agent-card {
-  background-color: rgb(30, 49, 88);
+  background: rgb(30, 49, 88);
   border: 1px solid rgb(41, 62, 104);
   border-radius: 12px;
-  padding: 22px;
-  transition: background 0.2s, transform 0.2s;
+  padding: 24px;
+  transition: transform 0.2s ease;
 }
 
 .agent-card:hover {
-  background-color: rgb(35, 55, 96);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .agent-card h3 {
   color: #b8c5de;
-  font-size: 14px;
-  font-weight: 500;
-  margin: 0 0 14px;
+  font-size: 15px;
+  margin-bottom: 12px;
 }
 
 .agent-card h1 {
-  color: #ffffff;
   font-size: 30px;
-  font-weight: 700;
-  margin: 0 0 10px;
+  color: white;
+  margin-bottom: 10px;
 }
 
 .agent-card p {
-  color: #91a4c8;
+  color: #b8c5de;
   font-size: 13px;
-  margin: 0;
 }
 
 .agent-list-section {
-  background-color: rgb(30, 49, 88);
+  background: rgb(30, 49, 88);
   border: 1px solid rgb(41, 62, 104);
   border-radius: 12px;
   padding: 24px;
@@ -88,111 +90,150 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 15px;
   margin-bottom: 24px;
 }
 
 .agent-list-heading h2 {
-  color: #ffffff;
-  font-size: 20px;
-  margin: 0 0 8px;
+  color: white;
+  font-size: 22px;
+  margin-bottom: 8px;
 }
 
 .agent-list-heading p {
   color: #b8c5de;
-  font-size: 13px;
-  margin: 0;
+  font-size: 14px;
 }
 
 .agent-list-heading button {
-  background-color: rgb(62, 82, 212);
-  color: #ffffff;
+  background: rgb(62, 82, 212);
+  color: white;
   border: none;
+  padding: 12px 20px;
   border-radius: 8px;
-  padding: 11px 18px;
-  font-size: 14px;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.2s;
+  font-weight: 600;
 }
 
 .agent-list-heading button:hover {
-  background-color: #5068ed;
+  background: rgb(79, 99, 230);
+}
+
+.agent-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 12, 30, 0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 1000;
 }
 
 .agent-form {
-  background-color: rgb(40, 62, 105);
-  border: 1px solid rgb(41, 62, 104);
-  border-radius: 10px;
-  padding: 24px;
-  margin-bottom: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgb(40, 62, 105);
+  border: 1px solid rgb(75, 105, 170);
+  border-radius: 14px;
+  padding: 28px;
+  box-sizing: border-box;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
 }
 
-.agent-form h3 {
-  color: #ffffff;
-  font-size: 17px;
-  margin: 0 0 20px;
+.agent-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.agent-form-header h3 {
+  color: white;
+  font-size: 22px;
+  margin: 0;
+}
+
+.agent-close-button {
+  width: 36px;
+  height: 36px;
+  background: rgb(62, 82, 212);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.agent-close-button:hover {
+  background: rgb(79, 99, 230);
 }
 
 .agent-form input,
 .agent-form select {
-  display: block;
   width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  background-color: rgb(19, 35, 73);
-  color: #ffffff;
-  border: 1px solid rgb(65, 85, 128);
-  border-radius: 7px;
+  background: rgb(19, 35, 73);
+  color: white;
+  border: 1px solid rgb(60, 82, 130);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
   font-size: 14px;
+  box-sizing: border-box;
   outline: none;
 }
 
 .agent-form input::placeholder {
-  color: #91a4c8;
+  color: #b8c5de;
 }
 
 .agent-form input:focus,
 .agent-form select:focus {
-  border-color: #6679ff;
-  box-shadow: 0 0 0 2px rgba(102, 121, 255, 0.15);
+  border-color: rgb(79, 99, 230);
+  box-shadow: 0 0 0 2px rgba(79, 99, 230, 0.2);
 }
 
 .agent-form select option {
-  background-color: rgb(30, 49, 88);
-  color: #ffffff;
+  background: rgb(19, 35, 73);
+  color: white;
 }
 
 .agent-form > button {
-  background-color: rgb(62, 82, 212);
-  color: #ffffff;
+  background: rgb(62, 82, 212);
+  color: white;
   border: none;
-  border-radius: 7px;
-  padding: 12px 20px;
+  border-radius: 8px;
+  padding: 13px 22px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
 .agent-form > button:hover {
-  background-color: #5068ed;
+  background: rgb(79, 99, 230);
 }
 
 .agent-toolbar {
   display: flex;
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .agent-toolbar input,
 .agent-toolbar select {
-  background-color: rgb(40, 62, 105);
-  color: #ffffff;
-  border: 1px solid rgb(41, 62, 104);
+  background: rgb(40, 62, 105);
+  color: white;
+  border: 1px solid rgb(60, 82, 130);
   border-radius: 8px;
-  padding: 12px 14px;
+  padding: 13px;
   font-size: 14px;
   outline: none;
 }
@@ -203,24 +244,22 @@
 }
 
 .agent-toolbar input::placeholder {
-  color: #91a4c8;
+  color: #b8c5de;
 }
 
 .agent-toolbar input:focus,
 .agent-toolbar select:focus {
-  border-color: #6679ff;
+  border-color: rgb(79, 99, 230);
 }
 
 .agent-toolbar select option {
-  background-color: rgb(30, 49, 88);
-  color: #ffffff;
+  background: rgb(19, 35, 73);
+  color: white;
 }
 
 .agent-table {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid rgb(41, 62, 104);
-  border-radius: 9px;
 }
 
 .agent-table table {
@@ -229,91 +268,68 @@
   min-width: 650px;
 }
 
-.agent-table thead {
-  background-color: rgb(40, 62, 105);
-}
-
 .agent-table th {
+  background: rgb(19, 35, 73);
   color: #b8c5de;
-  font-size: 12px;
-  font-weight: 600;
   text-align: left;
   padding: 16px;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .agent-table td {
-  color: #e5ecff;
-  font-size: 13px;
   padding: 16px;
-  border-top: 1px solid rgb(41, 62, 104);
-}
-
-.agent-table tbody tr {
-  transition: background 0.2s;
+  border-bottom: 1px solid rgb(41, 62, 104);
+  color: white;
+  font-size: 14px;
 }
 
 .agent-table tbody tr:hover {
-  background-color: rgba(62, 82, 212, 0.08);
+  background: rgb(40, 62, 105);
 }
 
 .available-status,
 .unavailable-status {
   display: inline-block;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .available-status {
-  color: #6ee7b7;
-  background-color: rgba(16, 185, 129, 0.15);
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
 }
 
 .unavailable-status {
-  color: #fca5a5;
-  background-color: rgba(239, 68, 68, 0.15);
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
 }
 
 .delete-agent {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 8px 14px;
   border-radius: 6px;
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
 }
 
 .delete-agent:hover {
-  background-color: rgba(239, 68, 68, 0.25);
+  background: #dc2626;
+  color: white;
 }
 
 .no-agents {
   color: #b8c5de;
   text-align: center;
-  padding: 28px 16px;
-  font-size: 14px;
-  margin: 0;
+  padding: 30px;
 }
 
-@media (max-width: 900px) {
-  .agent-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .agent-list-section {
-    padding: 18px;
-  }
-}
-
-@media (max-width: 600px) {
+@media (max-width: 768px) {
   .agents-page {
-    padding: 16px;
+    padding: 18px;
   }
 
   .agent-cards {
@@ -329,9 +345,7 @@
     flex-direction: column;
   }
 
-  .agent-toolbar input,
-  .agent-toolbar select {
-    width: 100%;
-    box-sizing: border-box;
+  .agent-form {
+    padding: 20px;
   }
 }
