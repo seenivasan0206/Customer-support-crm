@@ -415,13 +415,13 @@
   display: grid;
   place-items: center;
   height: 100%;
-  color: #52667c;
+  color: #d8dfe7;
   font-size: 14px;
   border: 1px dashed #e1e7ee;
   border-radius: 8px;
-  background: linear-gradient(#fafbfd, #fff);
-}
+  background: linear-gradient(#a0bcf5, #a1a6c9);  /* //////////////////////////// */
 
+}
 
 .report-chart__table {
   margin-top: 15px;
