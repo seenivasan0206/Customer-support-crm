@@ -5,16 +5,14 @@ import './ConversationsAndLiveChats.css';
 function ConversationsAndLiveChats() {
   const [conversations, setConversations] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [message, setMessage] = useState('');
   const [chatMessages, setChatMessages] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
-  const [customersLoading, setCustomersLoading] = useState(false);
-  const [showNewModal, setShowNewModal] = useState(false);
-  const [newSubject, setNewSubject] = useState('');
-  const [selectedCustomerId, setSelectedCustomerId] = useState('');
-  const [newPriority, setNewPriority] = useState('NORMAL');
+  const [customersLoading, setCustomersLoading] = useState(true);
+  const [chatLoading, setChatLoading] = useState(false);
 
   const token = localStorage.getItem('access_token');
 
@@ -24,39 +22,24 @@ function ConversationsAndLiveChats() {
   };
 
   async function fetchConversations() {
-    setLoading(true);
-
     try {
-      let url = 'http://localhost:8000/api/conversations/';
-
-      if (search.trim()) {
-        url = `http://localhost:8000/api/conversations/search/?search=${encodeURIComponent(search.trim())}`;
-      }
-
-      const res = await fetch(url, { headers });
+      const res = await fetch(
+        'http://localhost:8000/api/conversations/',
+        { headers }
+      );
 
       if (res.ok) {
         const data = await res.json();
         const list = data.results || (Array.isArray(data) ? data : []);
 
         setConversations(list);
-
-        if (
-          selectedConversation &&
-          !list.find(
-            c =>
-              c.conversation_id ===
-              selectedConversation.conversation_id
-          )
-        ) {
-          setSelectedConversation(null);
-        }
+        return list;
       }
     } catch (err) {
       console.error('Error fetching conversations:', err);
-    } finally {
-      setLoading(false);
     }
+
+    return [];
   }
 
   async function fetchCustomers() {
@@ -74,7 +57,7 @@ function ConversationsAndLiveChats() {
 
         setCustomers(list);
       } else {
-        console.error('Failed to fetch customers.');
+        console.error('Failed to fetch customers:', res.status);
       }
     } catch (err) {
       console.error('Error fetching customers:', err);
@@ -84,6 +67,9 @@ function ConversationsAndLiveChats() {
   }
 
   async function fetchHistory(conversationId) {
+    setChatLoading(true);
+    setChatMessages([]);
+
     try {
       const res = await fetch(
         `http://localhost:8000/api/conversations/${conversationId}/history/`,
@@ -98,22 +84,84 @@ function ConversationsAndLiveChats() {
       }
     } catch (err) {
       console.error('Error fetching chat history:', err);
+    } finally {
+      setChatLoading(false);
     }
   }
 
   useEffect(() => {
-    fetchConversations();
-  }, [search]);
+    fetchCustomers();
+    loadConversations();
+  }, []);
 
-  useEffect(() => {
-    if (showNewModal) {
-      fetchCustomers();
+  async function loadConversations() {
+    setLoading(true);
+    await fetchConversations();
+    setLoading(false);
+  }
+
+  function findCustomerConversation(customer, conversationList) {
+    return conversationList.find(
+      conv =>
+        (conv.customer_name || '').trim().toLowerCase() ===
+        (customer.full_name || '').trim().toLowerCase()
+    );
+  }
+
+  async function selectCustomer(customer) {
+    setSelectedCustomer(customer);
+    setSelectedConversation(null);
+    setChatMessages([]);
+
+    const existingConversation = findCustomerConversation(
+      customer,
+      conversations
+    );
+
+    if (existingConversation) {
+      setSelectedConversation(existingConversation);
+      fetchHistory(existingConversation.conversation_id);
+      return;
     }
-  }, [showNewModal]);
 
-  function selectConversation(conversation) {
-    setSelectedConversation(conversation);
-    fetchHistory(conversation.conversation_id);
+    // Create a conversation automatically for this customer.
+    try {
+      const res = await fetch(
+        'http://localhost:8000/api/conversations/',
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            subject: 'Live Chat',
+            customer_name: customer.full_name,
+            priority: 'NORMAL',
+            description: 'Live chat with customer'
+          })
+        }
+      );
+
+      if (res.ok) {
+        const created = await res.json();
+
+        const updatedConversations = await fetchConversations();
+
+        const conversation =
+          created.conversation_id
+            ? created
+            : findCustomerConversation(customer, updatedConversations);
+
+        if (conversation) {
+          setSelectedConversation(conversation);
+          fetchHistory(conversation.conversation_id);
+        }
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Unable to start conversation.');
+      }
+    } catch (err) {
+      console.error('Error starting conversation:', err);
+      alert('Unable to connect to the conversation server.');
+    }
   }
 
   async function sendMessage() {
@@ -141,67 +189,22 @@ function ConversationsAndLiveChats() {
       } else {
         const err = await res.json();
         alert(err.error || 'Failed to send message.');
+        setMessage(textToSend);
       }
     } catch (err) {
       console.error('Error sending message:', err);
+      setMessage(textToSend);
     }
   }
 
-  async function createNewConversation(e) {
-    e.preventDefault();
-
-    if (!newSubject.trim() || !selectedCustomerId) {
-      alert('Please select a customer and enter a subject.');
-      return;
-    }
-
-    const selectedCustomer = customers.find(
-      customer =>
-        String(customer.customer_id) === String(selectedCustomerId)
-    );
-
-    if (!selectedCustomer) {
-      alert('Please select a valid customer.');
-      return;
-    }
-
-    try {
-      const res = await fetch(
-        'http://localhost:8000/api/conversations/',
-        {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            subject: newSubject.trim(),
-            customer_name: selectedCustomer.full_name,
-            priority: newPriority,
-            description: newSubject.trim()
-          })
-        }
-      );
-
-      if (res.ok) {
-        const created = await res.json();
-
-        setShowNewModal(false);
-        setNewSubject('');
-        setSelectedCustomerId('');
-        setNewPriority('NORMAL');
-
-        await fetchConversations();
-
-        if (created.conversation_id) {
-          selectConversation(created);
-        }
-      } else {
-        const err = await res.json();
-        alert(err.error || 'Failed to start conversation.');
-      }
-    } catch (err) {
-      console.error('Error creating conversation:', err);
-      alert('Unable to create conversation. Please try again.');
-    }
-  }
+  const filteredCustomers = customers.filter(customer =>
+    (customer.full_name || '')
+      .toLowerCase()
+      .includes(search.toLowerCase()) ||
+    (customer.email || '')
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
 
   const statusCounts = conversations.reduce((counts, conversation) => {
     const status = conversation.status || 'Unknown';
@@ -210,6 +213,7 @@ function ConversationsAndLiveChats() {
   }, {});
 
   const chartStatuses = Object.entries(statusCounts);
+
   const maxStatusCount = Math.max(
     1,
     ...chartStatuses.map(([, count]) => count)
@@ -220,17 +224,8 @@ function ConversationsAndLiveChats() {
       <div className="conversations-header">
         <div>
           <h1>Conversations &amp; Live Chat</h1>
-          <p>
-            Manage customer conversations and live messages.
-          </p>
+          <p>Manage customer conversations and live messages.</p>
         </div>
-
-        <button
-          className="new-chat-button"
-          onClick={() => setShowNewModal(true)}
-        >
-          + New Chat
-        </button>
       </div>
 
       <div className="conversation-chart">
@@ -245,161 +240,53 @@ function ConversationsAndLiveChats() {
           </span>
         </div>
 
-        {chartStatuses.length === 0 ? (
-          <p className="chart-empty">
-            No conversation data available yet.
-          </p>
-        ) : (
-          <div className="status-chart">
-            {chartStatuses.map(([status, count]) => (
-              <div className="status-chart-row" key={status}>
-                <span className="status-chart-label">
-                  {status.replaceAll('_', ' ')}
-                </span>
-
-                <div className="status-chart-track">
-                  <div
-                    className="status-chart-bar"
-                    style={{
-                      width: `${(count / maxStatusCount) * 100}%`
-                    }}
-                  />
-                </div>
-
-                <span className="status-chart-count">
-                  {count}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        
       </div>
-
-      {showNewModal && (
-        <div className="new-chat-overlay">
-          <div className="new-chat-modal">
-            <h3>Start New Conversation</h3>
-
-            <form onSubmit={createNewConversation}>
-              <div className="modal-form-group">
-                <label>Customer *</label>
-
-                <select
-                  value={selectedCustomerId}
-                  onChange={e => setSelectedCustomerId(e.target.value)}
-                  required
-                  disabled={customersLoading}
-                >
-                  <option value="">
-                    {customersLoading
-                      ? 'Loading customers...'
-                      : 'Select a customer'}
-                  </option>
-
-                  {customers.map(customer => (
-                    <option
-                      key={customer.customer_id}
-                      value={customer.customer_id}
-                    >
-                      {customer.full_name}
-                      {customer.email ? ` (${customer.email})` : ''}
-                    </option>
-                  ))}
-                </select>
-
-                {!customersLoading && customers.length === 0 && (
-                  <small className="modal-help">
-                    No customers found. Add a customer in Customer Management first.
-                  </small>
-                )}
-              </div>
-
-              <div className="modal-form-group">
-                <label>Topic / Subject *</label>
-
-                <input
-                  type="text"
-                  placeholder="e.g. Need assistance with order"
-                  required
-                  value={newSubject}
-                  onChange={e => setNewSubject(e.target.value)}
-                />
-              </div>
-
-              <div className="modal-form-group">
-                <label>Priority</label>
-
-                <select
-                  value={newPriority}
-                  onChange={e => setNewPriority(e.target.value)}
-                >
-                  <option value="LOW">Low</option>
-                  <option value="NORMAL">Normal</option>
-                  <option value="HIGH">High</option>
-                </select>
-              </div>
-
-              <div className="new-chat-modal-actions">
-                <button
-                  type="button"
-                  className="cancel-chat-button"
-                  onClick={() => {
-                    setShowNewModal(false);
-                    setNewSubject('');
-                    setSelectedCustomerId('');
-                    setNewPriority('NORMAL');
-                  }}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="create-chat-button"
-                  disabled={customersLoading || customers.length === 0}
-                >
-                  Create Chat
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       <div className="chat-container">
         <div className="conversation-list">
-          <h2>Active Conversations</h2>
+          <h2>Customers</h2>
 
           <input
             type="text"
-            placeholder="Search conversations..."
+            placeholder="Search customers..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
 
-          {conversations.length === 0 ? (
+          {customersLoading ? (
             <p className="no-conversations">
-              {loading
-                ? 'Loading conversations...'
-                : 'No conversations found. Click "+ New Chat" to start one.'}
+              Loading customers...
+            </p>
+          ) : filteredCustomers.length === 0 ? (
+            <p className="no-conversations">
+              No customers found. Add customers in Customer Management.
             </p>
           ) : (
-            conversations.map(conv => {
+            filteredCustomers.map(customer => {
               const isSelected =
-                selectedConversation?.conversation_id ===
-                conv.conversation_id;
+                selectedCustomer?.customer_id === customer.customer_id;
+
+              const customerConversation =
+                findCustomerConversation(customer, conversations);
 
               return (
                 <div
                   className={`conversation-item ${
                     isSelected ? 'active-chat-item' : ''
                   }`}
-                  key={conv.conversation_id}
-                  onClick={() => selectConversation(conv)}
+                  key={customer.customer_id}
+                  onClick={() => selectCustomer(customer)}
                 >
-                  <h3>{conv.subject}</h3>
-                  <p>{conv.customer_name || 'Customer'}</p>
-                  <span>Status: {conv.status}</span>
+
+                  <div className="customer-chat-info">
+                    <h3>{customer.full_name}</h3>
+                    <p>
+                      {customerConversation
+                        ? customerConversation.subject
+                        : 'Start a conversation'}
+                    </p>
+                  </div>
                 </div>
               );
             })
@@ -407,56 +294,58 @@ function ConversationsAndLiveChats() {
         </div>
 
         <div className="chat-section">
-          {selectedConversation === null ? (
+          {selectedCustomer === null ? (
             <div className="empty-chat">
-              <h2>Select a conversation</h2>
+              <h2>Select a customer</h2>
               <p>
-                Choose a chat from the left panel or click
-                "+ New Chat" to begin.
+                Choose a customer from the left to open the chat.
               </p>
             </div>
           ) : (
             <>
               <div className="chat-header">
-                <h2>{selectedConversation.subject}</h2>
-
-                <small>
-                  Customer: {selectedConversation.customer_name || 'Customer'}
-                  {' | '}
-                  Status: {selectedConversation.status}
-                </small>
+                <div>
+                  <h2>{selectedCustomer.full_name}</h2>
+                  <small>{selectedCustomer.email}</small>
+                </div>
               </div>
 
               <div className="chat-messages">
-                {chatMessages.length === 0 && (
+                {chatLoading ? (
                   <p className="no-chat-messages">
-                    No messages yet. Send the first response below.
+                    Loading messages...
                   </p>
+                ) : chatMessages.length === 0 ? (
+                  <p className="no-chat-messages">
+                    No messages yet. Send the first message below.
+                  </p>
+                ) : (
+                  chatMessages.map(chat => (
+                    <div
+                      key={chat.message_id}
+                      className={`agent-message ${
+                        chat.sender_type === 'AGENT'
+                          ? 'agent-message-own'
+                          : 'agent-message-customer'
+                      }`}
+                    >
+                      <strong>
+                        {chat.sender_type === 'AGENT'
+                          ? 'Agent'
+                          : 'Customer'}
+                        {' • '}
+                        {chat.sent_at
+                          ? new Date(chat.sent_at).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })
+                          : ''}
+                      </strong>
+
+                      <div>{chat.message_text}</div>
+                    </div>
+                  ))
                 )}
-
-                {chatMessages.map(chat => (
-                  <div
-                    key={chat.message_id}
-                    className={`agent-message ${
-                      chat.sender_type === 'AGENT'
-                        ? 'agent-message-own'
-                        : 'agent-message-customer'
-                    }`}
-                  >
-                    <strong>
-                      {chat.sender_type === 'AGENT' ? 'Agent' : 'Customer'}
-                      {' • '}
-                      {chat.sent_at
-                        ? new Date(chat.sent_at).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })
-                        : ''}
-                    </strong>
-
-                    <div>{chat.message_text}</div>
-                  </div>
-                ))}
               </div>
 
               <div className="chat-input">
@@ -464,13 +353,18 @@ function ConversationsAndLiveChats() {
                   type="text"
                   placeholder="Type your message..."
                   value={message}
-                  onChange={event => setMessage(event.target.value)}
+                  onChange={e => setMessage(e.target.value)}
                   onKeyDown={e => {
                     if (e.key === 'Enter') sendMessage();
                   }}
                 />
 
-                <button onClick={sendMessage}>Send</button>
+                <button
+                  onClick={sendMessage}
+                  disabled={!selectedConversation}
+                >
+                  Send
+                </button>
               </div>
             </>
           )}

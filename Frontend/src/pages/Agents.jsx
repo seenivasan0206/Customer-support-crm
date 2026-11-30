@@ -75,8 +75,8 @@ function Agents() {
   }, [search]);
 
   async function addAgent() {
-    if (name.trim() === '' || email.trim() === '') {
-      setErrorMsg('Please enter agent name and email.');
+    if (name.trim() === '' || email.trim() === ''|| phone.trim()==='') {
+      setErrorMsg('Please enter agent name, email and phone number');
       return;
     }
     setErrorMsg('');
@@ -148,9 +148,17 @@ function Agents() {
   return (
     <div className="agents-page">
       <div className="agents-heading">
-        <h1>Agent Management</h1>
+       <div>
+         <h1>Agent Management</h1>
         <p>Manage your support team and monitor agent availability directly in the database.</p>
+       </div>
+       
+       <button className='agents-primary-button' 
+       onClick={() => setShowForm(!showForm)}>
+            {showForm ? 'Close' : '+ Add Agent'}
+          </button>
       </div>
+       
 
       <div className="agent-cards">
         <div className="agent-card">
@@ -179,14 +187,29 @@ function Agents() {
             <p>View and manage your support team records.</p>
           </div>
 
-          <button onClick={() => setShowForm(!showForm)}>
-            {showForm ? 'Close' : '+ Add Agent'}
-          </button>
+          
         </div>
 
         {showForm && (
-          <div className="agent-form">
-            <h3>Add New Agent to Database</h3>
+        <div
+          className="agent-modal-overlay"
+          onClick={() => setShowForm(false)}
+        >
+          <div
+            className="agent-form"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="agent-form-header">
+              <h3>Add New Agent to Database</h3>
+
+              <button
+                type="button"
+                className="agent-close-button"
+                onClick={() => setShowForm(false)}
+              >
+                ×
+              </button>
+            </div>
             {errorMsg && <p style={{ color: '#ef4444', marginBottom: '8px' }}>{errorMsg}</p>}
 
             <input
@@ -194,6 +217,7 @@ function Agents() {
               placeholder="Agent name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              minLength={2} required
             />
 
             <input
@@ -204,10 +228,11 @@ function Agents() {
             />
 
             <input
-              type="text"
-              placeholder="Phone number (optional)"
+              type="tel"
+              placeholder="Phone number"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g,''))}  
+              required
             />
 
             <select
@@ -228,7 +253,8 @@ function Agents() {
               <option value="Unavailable">Unavailable / Inactive</option>
             </select>
 
-            <button onClick={addAgent}>Save Agent to Database</button>
+            <button onClick={addAgent}>Save Agent</button>
+          </div>
           </div>
         )}
 
@@ -295,8 +321,8 @@ function Agents() {
           )}
         </div>
       </div>
-    </div>
+      </div>
   );
-}
+  }
 
 export default Agents;

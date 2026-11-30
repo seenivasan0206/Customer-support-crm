@@ -84,51 +84,6 @@
   white-space: nowrap;
 }
 
-.status-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.status-chart-row {
-  display: grid;
-  grid-template-columns: 130px 1fr 35px;
-  align-items: center;
-  gap: 14px;
-}
-
-.status-chart-label {
-  color: #cbd5e1;
-  font-size: 13px;
-  text-transform: capitalize;
-  overflow-wrap: anywhere;
-}
-
-.status-chart-track {
-  height: 10px;
-  background: rgb(15, 28, 58);
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.status-chart-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #4f46e5, #818cf8);
-  border-radius: 20px;
-  transition: width 0.4s ease;
-}
-
-.status-chart-count {
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: right;
-}
-
-.chart-empty {
-  color: #94a3b8;
-  font-size: 14px;
-}
 
 .chat-container {
   display: grid;

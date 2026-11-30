@@ -206,10 +206,7 @@ function Register({ onNavigate }) {
 
           <p className="password-hint">
             Minimum 8 characters, at least one number and one symbol.
-            <br />
-            Example: Welcome@123
-            <br />
-            Symbols: @ # $ % & !
+            
           </p>
 
           <label>

@@ -390,6 +390,7 @@ function CustomersManagement() {
                 placeholder="Enter customer name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                minLength={2} required
               />
 
               <label>Email Address</label>
@@ -405,7 +406,12 @@ function CustomersManagement() {
                 type="text"
                 placeholder="Enter phone number"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  const value=e.target.value;if (/^\d*$/.test(value)){
+                    setPhone(value);
+                  }}
+                }
+                required
               />
 
               <label>Subscription Plan</label>
