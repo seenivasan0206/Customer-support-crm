@@ -209,21 +209,18 @@ function CustomersManagement() {
 
       <div className="customer-cards">
         <div className="customer-card">
-          <div className="customer-card-icon">👥</div>
           <h3>Total Customers</h3>
           <h1>{statistics.total_customers || customers.length}</h1>
           <p>All database customer records</p>
         </div>
 
         <div className="customer-card">
-          <div className="customer-card-icon">✓</div>
           <h3>Active Customers</h3>
           <h1>{statistics.active}</h1>
           <p>Currently active</p>
         </div>
 
         <div className="customer-card">
-          <div className="customer-card-icon">⏸</div>
           <h3>Inactive Customers</h3>
           <h1>{statistics.inactive}</h1>
           <p>Inactive or suspended</p>
