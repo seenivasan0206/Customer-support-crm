@@ -1,6 +1,5 @@
-
-import React, { useState, useEffect } from 'react';
-import './CustomerManagement.css';
+import React, { useState, useEffect } from "react";
+import "./CustomerManagement.css";
 
 function CustomersManagement() {
   const [customers, setCustomers] = useState([]);
@@ -8,34 +7,32 @@ function CustomersManagement() {
   const [statistics, setStatistics] = useState({
     total_customers: 0,
     active: 0,
-    inactive: 0
+    inactive: 0,
   });
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [status, setStatus] = useState('Active');
-  const [plan, setPlan] = useState('BASIC');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [status, setStatus] = useState("Active");
+  const [plan, setPlan] = useState("BASIC");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem("access_token");
 
   async function fetchStats() {
     try {
       const res = await fetch(
-        'http://localhost:8000/api/customers/statistics/',
+        "http://localhost:8000/api/customers/statistics/",
         {
           headers: {
-            'Content-Type': 'application/json',
-            ...(token
-              ? { Authorization: `Bearer ${token}` }
-              : {})
-          }
-        }
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        },
       );
 
       if (res.ok) {
@@ -46,11 +43,11 @@ function CustomersManagement() {
           active: data.account_status?.active || 0,
           inactive:
             (data.account_status?.inactive || 0) +
-            (data.account_status?.suspended || 0)
+            (data.account_status?.suspended || 0),
         });
       }
     } catch (err) {
-      console.error('Failed to fetch customer stats:', err);
+      console.error("Failed to fetch customer stats:", err);
     }
   }
 
@@ -58,23 +55,21 @@ function CustomersManagement() {
     setLoading(true);
 
     try {
-      let url = 'http://localhost:8000/api/customers/';
+      let url = "http://localhost:8000/api/customers/";
 
       if (search.trim()) {
         url = `http://localhost:8000/api/customers/search/?search=${encodeURIComponent(
-          search.trim()
+          search.trim(),
         )}`;
-      } else if (statusFilter !== 'All') {
+      } else if (statusFilter !== "All") {
         url = `http://localhost:8000/api/customers/filter/?account_status=${statusFilter.toUpperCase()}`;
       }
 
       const res = await fetch(url, {
         headers: {
-          'Content-Type': 'application/json',
-          ...(token
-            ? { Authorization: `Bearer ${token}` }
-            : {})
-        }
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
       });
 
       if (res.ok) {
@@ -83,10 +78,10 @@ function CustomersManagement() {
 
         setCustomers(list);
       } else {
-        console.error('Error fetching customers:', res.status);
+        console.error("Error fetching customers:", res.status);
       }
     } catch (err) {
-      console.error('Network error connecting to customers API:', err);
+      console.error("Network error connecting to customers API:", err);
     } finally {
       setLoading(false);
     }
@@ -98,66 +93,55 @@ function CustomersManagement() {
   }, [search, statusFilter]);
 
   async function addCustomer() {
-    if (name.trim() === '' || email.trim() === '') {
-      setErrorMsg('Please enter customer name and email.');
+    if (name.trim() === "" || email.trim() === "") {
+      setErrorMsg("Please enter customer name and email.");
       return;
     }
 
-    setErrorMsg('');
+    setErrorMsg("");
 
     try {
-      const res = await fetch(
-        'http://localhost:8000/api/customers/',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token
-              ? { Authorization: `Bearer ${token}` }
-              : {})
-          },
-          body: JSON.stringify({
-            full_name: name.trim(),
-            email: email.trim(),
-            phone_number: phone.trim(),
-            account_status: status.toUpperCase(),
-            subscription_plan: plan.toUpperCase()
-          })
-        }
-      );
+      const res = await fetch("http://localhost:8000/api/customers/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          full_name: name.trim(),
+          email: email.trim(),
+          phone_number: phone.trim(),
+          account_status: status.toUpperCase(),
+          subscription_plan: plan.toUpperCase(),
+        }),
+      });
 
       const data = await res.json();
 
       if (res.ok) {
-        setName('');
-        setEmail('');
-        setPhone('');
-        setStatus('Active');
-        setPlan('BASIC');
+        setName("");
+        setEmail("");
+        setPhone("");
+        setStatus("Active");
+        setPlan("BASIC");
         setShowForm(false);
 
         fetchCustomers();
         fetchStats();
       } else {
         const errorText = Object.entries(data)
-          .map(([k, v]) =>
-            `${k}: ${Array.isArray(v) ? v.join(' ') : v}`
-          )
-          .join(' | ');
+          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(" ") : v}`)
+          .join(" | ");
 
-        setErrorMsg(errorText || 'Failed to create customer.');
+        setErrorMsg(errorText || "Failed to create customer.");
       }
     } catch (err) {
-      setErrorMsg('Network error while saving customer.');
+      setErrorMsg("Network error while saving customer.");
     }
   }
 
   async function deleteCustomer(customerId) {
-    if (
-      !window.confirm(
-        'Are you sure you want to delete this customer?'
-      )
-    ) {
+    if (!window.confirm("Are you sure you want to delete this customer?")) {
       return;
     }
 
@@ -165,23 +149,21 @@ function CustomersManagement() {
       const res = await fetch(
         `http://localhost:8000/api/customers/${customerId}/`,
         {
-          method: 'DELETE',
+          method: "DELETE",
           headers: {
-            ...(token
-              ? { Authorization: `Bearer ${token}` }
-              : {})
-          }
-        }
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        },
       );
 
       if (res.ok) {
         fetchCustomers();
         fetchStats();
       } else {
-        alert('Failed to delete customer.');
+        alert("Failed to delete customer.");
       }
     } catch (err) {
-      console.error('Error deleting customer:', err);
+      console.error("Error deleting customer:", err);
     }
   }
 
@@ -189,7 +171,6 @@ function CustomersManagement() {
     <div className="customers-page">
       <div className="customers-heading">
         <div>
-          
           <h1>Customer Management</h1>
           <p>
             Manage your customer details stored directly in the CRM database.
@@ -199,7 +180,7 @@ function CustomersManagement() {
         <button
           className="customer-primary-button"
           onClick={() => {
-            setErrorMsg('');
+            setErrorMsg("");
             setShowForm(true);
           }}
         >
@@ -223,7 +204,13 @@ function CustomersManagement() {
         <div className="customer-card">
           <h3>Inactive Customers</h3>
           <h1>{statistics.inactive}</h1>
-          <p>Inactive or suspended</p>
+          <p>Inactive</p>
+        </div>
+
+        <div className="customer-card">
+          <h3>Suspended Customers</h3>
+          <h1>{statistics.suspended || 0}</h1>
+          <p>Suspended</p>
         </div>
       </div>
 
@@ -231,9 +218,7 @@ function CustomersManagement() {
         <div className="customer-list-heading">
           <div>
             <h2>Customer List</h2>
-            <p>
-              View, search, and manage all database customer records.
-            </p>
+            <p>View, search, and manage all database customer records.</p>
           </div>
         </div>
 
@@ -273,48 +258,46 @@ function CustomersManagement() {
             <tbody>
               {customers.map((c) => {
                 const accountStatus = (
-                  c.account_status || 'ACTIVE'
+                  c.account_status || "ACTIVE"
                 ).toUpperCase();
 
-                const isActive = accountStatus === 'ACTIVE';
+                const isActive = accountStatus === "ACTIVE";
 
                 const dateStr = c.registration_date
-                  ? new Date(
-                      c.registration_date
-                    ).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric'
+                  ? new Date(c.registration_date).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
                     })
-                  : 'Recent';
+                  : "Recent";
 
                 return (
                   <tr key={c.customer_id || c.email}>
                     <td>
-                      <div className="customer-name">
-                        {c.full_name}
-                      </div>
+                      <div className="customer-name">{c.full_name}</div>
                     </td>
 
                     <td>{c.email}</td>
 
-                    <td>{c.phone_number || '—'}</td>
+                    <td>{c.phone_number || "—"}</td>
 
                     <td>
                       <span className="customer-plan">
-                        {c.subscription_plan || 'BASIC'}
+                        {c.subscription_plan || "BASIC"}
                       </span>
                     </td>
 
                     <td>
                       <span
                         className={
-                          isActive
-                            ? 'active-status'
-                            : 'inactive-status'
+                          c.account_status === "SUSPENDED"
+                            ? "suspended-status"
+                            : c.account_status === "ACTIVE"
+                              ? "active-status"
+                              : "inactive-status"
                         }
                       >
-                        {c.account_status || 'ACTIVE'}
+                        {c.account_status || "ACTIVE"}
                       </span>
                     </td>
 
@@ -323,11 +306,11 @@ function CustomersManagement() {
                     <td>
                       <button
                         className="delete-customer"
-                        onClick={() =>
-                          deleteCustomer(c.customer_id)
-                        }
+                        onClick={() => deleteCustomer(c.customer_id)}
+                        title="Delete customer"
+                        aria-label="Delete customer"
                       >
-                        Delete
+                        🗑
                       </button>
                     </td>
                   </tr>
@@ -339,8 +322,8 @@ function CustomersManagement() {
           {customers.length === 0 && (
             <p className="no-customers">
               {loading
-                ? 'Loading customers from database...'
-                : 'No customers found in database.'}
+                ? "Loading customers from database..."
+                : "No customers found in database."}
             </p>
           )}
         </div>
@@ -351,10 +334,7 @@ function CustomersManagement() {
           className="customer-modal-overlay"
           onClick={() => setShowForm(false)}
         >
-          <div
-            className="customer-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="customer-modal" onClick={(e) => e.stopPropagation()}>
             <div className="customer-modal-header">
               <div>
                 <h2>Add New Customer</h2>
@@ -369,11 +349,7 @@ function CustomersManagement() {
               </button>
             </div>
 
-            {errorMsg && (
-              <p className="customer-error-message">
-                {errorMsg}
-              </p>
-            )}
+            {errorMsg && <p className="customer-error-message">{errorMsg}</p>}
 
             <form
               onSubmit={(e) => {
@@ -382,12 +358,14 @@ function CustomersManagement() {
               }}
             >
               <label>Customer Name</label>
+
               <input
                 type="text"
                 placeholder="Enter customer name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
-                minLength={2} required
+                onChange={(e) => setName(e.target.value.replace(/[0-9]/g, ""))}
+                minLength={3}
+                required
               />
 
               <label>Email Address</label>
@@ -404,18 +382,16 @@ function CustomersManagement() {
                 placeholder="Enter phone number"
                 value={phone}
                 onChange={(e) => {
-                  const value=e.target.value;if (/^\d*$/.test(value)){
+                  const value = e.target.value;
+                  if (/^\d*$/.test(value)) {
                     setPhone(value);
-                  }}
-                }
+                  }
+                }}
                 required
               />
 
               <label>Subscription Plan</label>
-              <select
-                value={plan}
-                onChange={(e) => setPlan(e.target.value)}
-              >
+              <select value={plan} onChange={(e) => setPlan(e.target.value)}>
                 <option value="FREE">Free Plan</option>
                 <option value="BASIC">Basic Plan</option>
                 <option value="STANDARD">Standard Plan</option>
@@ -441,10 +417,7 @@ function CustomersManagement() {
                   Cancel
                 </button>
 
-                <button
-                  type="submit"
-                  className="customer-save-button"
-                >
+                <button type="submit" className="customer-save-button">
                   Save Customer
                 </button>
               </div>

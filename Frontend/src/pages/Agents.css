@@ -39,7 +39,7 @@
   white-space: nowrap;
 }
 
-.customer-primary-button:hover {
+.agents-primary-button:hover {
   background: rgb(79, 99, 230);
 }
 
@@ -119,86 +119,108 @@
   background: rgb(79, 99, 230);
 }
 
+/* Agent modal overlay */
+
 .agent-modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(5, 12, 30, 0.7);
-  backdrop-filter: blur(8px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  box-sizing: border-box;
+  inset: 0;
   z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 12, 30, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-sizing: border-box;
 }
 
 .agent-form {
   width: 100%;
-  max-width: 520px;
+  max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
-  background: rgb(40, 62, 105);
-  border: 1px solid rgb(75, 105, 170);
-  border-radius: 14px;
   padding: 28px;
+  background: rgb(30, 49, 88);
+  border: 1px solid rgb(41, 62, 104);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  scrollbar-width: none;
   box-sizing: border-box;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+}
+
+.agent-form::-webkit-scrollbar {
+  display: none;
 }
 
 .agent-form-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 22px;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .agent-form-header h3 {
-  color: white;
-  font-size: 22px;
   margin: 0;
+  color: #ffffff;
+  font-size: 22px;
 }
 
 .agent-close-button {
-  width: 36px;
-  height: 36px;
-  background: rgb(62, 82, 212);
-  color: white;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
+  background: rgb(40, 62, 105);
+  color: #ffffff;
   font-size: 24px;
   cursor: pointer;
 }
 
 .agent-close-button:hover {
-  background: rgb(79, 99, 230);
+  background: rgb(62, 82, 212);
+}
+
+.agent-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.agent-form label {
+  margin-bottom: 8px;
+  color: #dce5f8;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .agent-form input,
 .agent-form select {
   width: 100%;
-  background: rgb(19, 35, 73);
-  color: white;
-  border: 1px solid rgb(60, 82, 130);
+  height: 44px;
+  margin-bottom: 18px;
+  padding: 0 14px;
+  background: rgb(40, 62, 105);
+  border: 1px solid rgb(41, 62, 104);
   border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 16px;
+  color: #ffffff;
   font-size: 14px;
-  box-sizing: border-box;
   outline: none;
+  box-sizing: border-box;
 }
 
 .agent-form input::placeholder {
-  color: #b8c5de;
+  color: #aab9d5;
 }
 
 .agent-form input:focus,
 .agent-form select:focus {
-  border-color: rgb(79, 99, 230);
-  box-shadow: 0 0 0 2px rgba(79, 99, 230, 0.2);
+  border-color: rgb(95, 117, 235);
+}
+
+.agent-form select {
+  cursor: pointer;
 }
 
 .agent-form select option {
@@ -207,6 +229,9 @@
 }
 
 .agent-form > button {
+  display: block;
+  align-self: flex-end;
+  margin-left: auto;
   background: rgb(62, 82, 212);
   color: white;
   border: none;
@@ -249,7 +274,7 @@
 
 .agent-toolbar input:focus,
 .agent-toolbar select:focus {
-  border-color: rgb(79, 99, 230);
+  border-color: rgb(95, 117, 235);
 }
 
 .agent-toolbar select option {
@@ -308,17 +333,17 @@
 }
 
 .delete-agent {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  padding: 8px 14px;
-  border-radius: 6px;
+  background: transparent;
+  border: 1px solid #e57373;
+  color: #ff8a8a;
+  padding: 8px 10px;
+  border-radius: 8px;
   cursor: pointer;
+  font-size: 16px;
 }
 
 .delete-agent:hover {
-  background: #dc2626;
-  color: white;
+  background: rgba(239, 68, 68, 0.15);
 }
 
 .no-agents {
@@ -330,6 +355,11 @@
 @media (max-width: 768px) {
   .agents-page {
     padding: 18px;
+  }
+
+  .agents-heading {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .agent-cards {
@@ -348,4 +378,9 @@
   .agent-form {
     padding: 20px;
   }
+}
+
+.agents-page :is(button, input, textarea, select):focus-visible {
+  outline: 3px solid #9db8ff !important;
+  outline-offset: 3px;
 }

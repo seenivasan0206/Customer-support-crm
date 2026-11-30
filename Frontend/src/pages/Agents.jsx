@@ -1,58 +1,63 @@
-import React, { useState, useEffect } from 'react';
-import './Agents.css';
+import React, { useState, useEffect } from "react";
+import "./Agents.css";
 
 function Agents() {
   const [agents, setAgents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [statistics, setStatistics] = useState({ total_agents: 0, available: 0, unavailable: 0 });
+  const [statistics, setStatistics] = useState({
+    total_agents: 0,
+    available: 0,
+    unavailable: 0,
+  });
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [showForm, setShowForm] = useState(false);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState('Customer Support');
-  const [phone, setPhone] = useState('');
-  const [status, setStatus] = useState('Available');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("Customer Support");
+  const [phone, setPhone] = useState("");
+  const [status, setStatus] = useState("Available");
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem("access_token");
 
   async function fetchStats() {
     try {
-      const res = await fetch('http://localhost:8000/api/agents/statistics/', {
+      const res = await fetch("http://localhost:8000/api/agents/statistics/", {
         headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        }
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
       });
       if (res.ok) {
         const data = await res.json();
         setStatistics({
           total_agents: data.total_agents || 0,
           available: data.availability?.available || 0,
-          unavailable: (data.availability?.busy || 0) + (data.availability?.inactive || 0),
+          unavailable:
+            (data.availability?.busy || 0) + (data.availability?.inactive || 0),
         });
       }
     } catch (err) {
-      console.error('Error fetching agent stats:', err);
+      console.error("Error fetching agent stats:", err);
     }
   }
 
   async function fetchAgents() {
     setLoading(true);
     try {
-      let url = 'http://localhost:8000/api/agents/';
+      let url = "http://localhost:8000/api/agents/";
       if (search.trim()) {
         url = `http://localhost:8000/api/agents/search/?search=${encodeURIComponent(search.trim())}`;
       }
 
       const res = await fetch(url, {
         headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        }
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
       });
 
       if (res.ok) {
@@ -60,10 +65,10 @@ function Agents() {
         const list = data.results || (Array.isArray(data) ? data : []);
         setAgents(list);
       } else {
-        console.error('Failed to load agents:', res.status);
+        console.error("Failed to load agents:", res.status);
       }
     } catch (err) {
-      console.error('Network error loading agents:', err);
+      console.error("Network error loading agents:", err);
     } finally {
       setLoading(false);
     }
@@ -75,90 +80,94 @@ function Agents() {
   }, [search]);
 
   async function addAgent() {
-    if (name.trim() === '' || email.trim() === ''|| phone.trim()==='') {
-      setErrorMsg('Please enter agent name, email and phone number');
+    if (name.trim() === "" || email.trim() === "" || phone.trim() === "") {
+      setErrorMsg("Please enter agent name, email and phone number");
       return;
     }
-    setErrorMsg('');
+    setErrorMsg("");
 
     try {
-      const agentStatus = status === 'Available' ? 'AVAILABLE' : 'INACTIVE';
-      const res = await fetch('http://localhost:8000/api/agents/', {
-        method: 'POST',
+      const agentStatus = status === "Available" ? "AVAILABLE" : "INACTIVE";
+      const res = await fetch("http://localhost:8000/api/agents/", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           full_name: name.trim(),
           email: email.trim(),
-          department: role.trim() || 'Customer Support',
+          department: role.trim() || "Customer Support",
           phone_number: phone.trim(),
           status: agentStatus,
-        })
+        }),
       });
 
       const data = await res.json();
       if (res.ok) {
-        setName('');
-        setEmail('');
-        setPhone('');
-        setRole('Customer Support');
-        setStatus('Available');
+        setName("");
+        setEmail("");
+        setPhone("");
+        setRole("Customer Support");
+        setStatus("Available");
         setShowForm(false);
         fetchAgents();
         fetchStats();
       } else {
         const errorText = Object.entries(data)
-          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' ') : v}`)
-          .join(' | ');
-        setErrorMsg(errorText || 'Failed to save agent.');
+          .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(" ") : v}`)
+          .join(" | ");
+        setErrorMsg(errorText || "Failed to save agent.");
       }
     } catch (err) {
-      setErrorMsg('Network error while creating agent.');
+      setErrorMsg("Network error while creating agent.");
     }
   }
 
   async function deleteAgent(agentId) {
-    if (!window.confirm('Are you sure you want to delete this agent?')) return;
+    if (!window.confirm("Are you sure you want to delete this agent?")) return;
     try {
       const res = await fetch(`http://localhost:8000/api/agents/${agentId}/`, {
-        method: 'DELETE',
+        method: "DELETE",
         headers: {
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        }
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
       });
       if (res.ok) {
         fetchAgents();
         fetchStats();
       } else {
-        alert('Failed to delete agent.');
+        alert("Failed to delete agent.");
       }
     } catch (err) {
-      console.error('Error deleting agent:', err);
+      console.error("Error deleting agent:", err);
     }
   }
 
   const filteredAgents = agents.filter((agent) => {
-    if (statusFilter === 'All') return true;
-    const isAvail = (agent.status || '').toUpperCase() === 'AVAILABLE';
-    return statusFilter === 'Available' ? isAvail : !isAvail;
+    if (statusFilter === "All") return true;
+    const isAvail = (agent.status || "").toUpperCase() === "AVAILABLE";
+    return statusFilter === "Available" ? isAvail : !isAvail;
   });
 
   return (
     <div className="agents-page">
       <div className="agents-heading">
-       <div>
-         <h1>Agent Management</h1>
-        <p>Manage your support team and monitor agent availability directly in the database.</p>
-       </div>
-       
-       <button className='agents-primary-button' 
-       onClick={() => setShowForm(!showForm)}>
-            {showForm ? 'Close' : '+ Add Agent'}
-          </button>
+        <div>
+          <h1>Agent Management</h1>
+          <p>
+            Manage your support team and monitor agent availability directly in
+            the database.
+          </p>
+        </div>
+
+        <button
+          className="agents-primary-button"
+          onClick={() => setShowForm(!showForm)}
+        >
+          {showForm ? "Close" : "+ Add Agent"}
+        </button>
       </div>
-       
 
       <div className="agent-cards">
         <div className="agent-card">
@@ -186,75 +195,72 @@ function Agents() {
             <h2>Agent List</h2>
             <p>View and manage your support team records.</p>
           </div>
-
-          
         </div>
 
         {showForm && (
-        <div
-          className="agent-modal-overlay"
-          onClick={() => setShowForm(false)}
-        >
           <div
-            className="agent-form"
-            onClick={(e) => e.stopPropagation()}
+            className="agent-modal-overlay"
+            onClick={() => setShowForm(false)}
           >
-            <div className="agent-form-header">
-              <h3>Add New Agent to Database</h3>
+            <div className="agent-form" onClick={(e) => e.stopPropagation()}>
+              <div className="agent-form-header">
+                <h3>Add New Agent to Database</h3>
 
-              <button
-                type="button"
-                className="agent-close-button"
-                onClick={() => setShowForm(false)}
+                <button
+                  type="button"
+                  className="agent-close-button"
+                  onClick={() => setShowForm(false)}
+                >
+                  ×
+                </button>
+              </div>
+              {errorMsg && (
+                <p style={{ color: "#ef4444", marginBottom: "8px" }}>
+                  {errorMsg}
+                </p>
+              )}
+
+              <input
+                type="text"
+                placeholder="Agent name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                minLength={2}
+                required
+              />
+
+              <input
+                type="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+
+              <input
+                type="tel"
+                placeholder="Phone number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                required
+              />
+
+              <select value={role} onChange={(e) => setRole(e.target.value)}>
+                <option value="Customer Support">Customer Support</option>
+                <option value="Technical Support">Technical Support</option>
+                <option value="Team Leader">Team Leader</option>
+                <option value="Admin">Admin</option>
+              </select>
+
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
               >
-                ×
-              </button>
+                <option value="Available">Available</option>
+                <option value="Unavailable">Unavailable / Inactive</option>
+              </select>
+
+              <button onClick={addAgent}>Save Agent</button>
             </div>
-            {errorMsg && <p style={{ color: '#ef4444', marginBottom: '8px' }}>{errorMsg}</p>}
-
-            <input
-              type="text"
-              placeholder="Agent name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              minLength={2} required
-            />
-
-            <input
-              type="email"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-
-            <input
-              type="tel"
-              placeholder="Phone number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g,''))}  
-              required
-            />
-
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="Customer Support">Customer Support</option>
-              <option value="Technical Support">Technical Support</option>
-              <option value="Team Leader">Team Leader</option>
-              <option value="Admin">Admin</option>
-            </select>
-
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="Available">Available</option>
-              <option value="Unavailable">Unavailable / Inactive</option>
-            </select>
-
-            <button onClick={addAgent}>Save Agent</button>
-          </div>
           </div>
         )}
 
@@ -289,23 +295,30 @@ function Agents() {
             </thead>
             <tbody>
               {filteredAgents.map((agent) => {
-                const isAvail = (agent.status || '').toUpperCase() === 'AVAILABLE';
+                const isAvail =
+                  (agent.status || "").toUpperCase() === "AVAILABLE";
                 return (
                   <tr key={agent.agent_id || agent.email}>
                     <td>{agent.full_name}</td>
                     <td>{agent.email}</td>
-                    <td>{agent.department || 'Customer Support'}</td>
+                    <td>{agent.department || "Customer Support"}</td>
                     <td>
-                      <span className={isAvail ? 'available-status' : 'unavailable-status'}>
-                        {isAvail ? 'Available' : 'Unavailable'}
+                      <span
+                        className={
+                          isAvail ? "available-status" : "unavailable-status"
+                        }
+                      >
+                        {isAvail ? "Available" : "Unavailable"}
                       </span>
                     </td>
                     <td>
                       <button
                         className="delete-agent"
                         onClick={() => deleteAgent(agent.agent_id)}
+                        title="Delete customer"
+                        aria-label="Delete customer"
                       >
-                        Delete
+                        🗑
                       </button>
                     </td>
                   </tr>
@@ -316,13 +329,15 @@ function Agents() {
 
           {filteredAgents.length === 0 && (
             <p className="no-agents">
-              {loading ? 'Loading agents from database...' : 'No agents found in database.'}
+              {loading
+                ? "Loading agents from database..."
+                : "No agents found in database."}
             </p>
           )}
         </div>
       </div>
-      </div>
+    </div>
   );
-  }
+}
 
 export default Agents;
